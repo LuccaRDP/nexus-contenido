@@ -1,4 +1,5 @@
-"""Motor de reels por escenas (1080x1920, 30 fps). Cada escena es HTML con elementos .st que aparecen en orden.
+"""SIN MÚSICA (pedido de Lucca 07/12/2026): el parámetro musica se ignora.
+Motor de reels por escenas (1080x1920, 30 fps). Cada escena es HTML con elementos .st que aparecen en orden.
 Uso desde otro script:  from reel_escenas import render;  render(ESCENAS, salida_mp4, musica_wav, trabajo)
 ESCENAS = [(duracion_seg, html, [tiempos_de_aparicion_de_cada_.st]), ...]"""
 import asyncio, os, subprocess, json
@@ -43,7 +44,6 @@ def render(escenas, out_mp4, musica, trabajo, serie='LO QUE HACEN LAS GRANDES'):
                 await pg.screenshot(path=f'{fr}/f{i:04d}.jpg', type='jpeg', quality=92)
             await b.close()
     asyncio.run(go())
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate',str(FPS),'-i',f'{fr}/f%04d.jpg','-i',musica,
-        '-filter_complex',f'[1:a]volume=0.8,afade=t=out:st={dur-2}:d=2,loudnorm=I=-16[a]','-map','0:v','-map','[a]',
-        '-c:v','libx264','-preset','veryfast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-shortest','-movflags','+faststart',out_mp4],check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate',str(FPS),'-i',f'{fr}/f%04d.jpg',
+        '-c:v','libx264','-preset','veryfast','-crf','23','-pix_fmt','yuv420p','-an','-movflags','+faststart',out_mp4],check=True)
     return dur
