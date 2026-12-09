@@ -18,7 +18,10 @@ left = {'centro': f'{(1080 - a.ancho) // 2}px', 'izq': '70px', 'der': f'{1080 - 
 cuerpo = ''
 if a.texto: cuerpo = f'<div class="tx">{a.texto}</div>'
 if a.items:
-    cuerpo = '<div class="ls">' + ''.join(f'<div class="it"><span class="ck"></span><span>{t}</span></div>' for t in a.items.split('|')) + '</div>'
+    def it(t):  # "x:" tildado, "o:" sin tildar, sin prefijo = sin tildar
+        on = t.startswith('x:'); t = t[2:] if t[:2] in ('x:', 'o:') else t
+        return f'<div class="it"><span class="ck{" on" if on else ""}">{"✓" if on else ""}</span><span>{t}</span></div>'
+    cuerpo = '<div class="ls">' + ''.join(it(t) for t in a.items.split('|')) + '</div>'
 H = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{{margin:0}}body{{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:Inter,-apple-system,sans-serif}}
 .bg{{position:absolute;inset:0;background:url({FOTO}) center/cover}}
@@ -27,8 +30,9 @@ html,body{{margin:0}}body{{width:1080px;height:1350px;position:relative;overflow
 .tt{{font-size:33px;font-weight:700;color:#1C1C1E;margin-bottom:10px;line-height:1.15}}
 .tx{{font-size:23px;line-height:1.42;color:#3C3C43}}
 .ls{{display:flex;flex-direction:column;gap:12px}}.it{{display:flex;gap:16px;align-items:flex-start;font-size:23px;line-height:1.35;color:#3C3C43}}
-.ck{{width:26px;height:26px;border-radius:50%;border:2.5px solid #C7C7CC;flex-shrink:0;margin-top:2px}}
-.firma{{position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:center;align-items:center;gap:12px;color:#fff;font-weight:600;font-size:26px;text-shadow:0 2px 10px rgba(0,0,0,.55)}}
+.ck{{width:26px;height:26px;border-radius:50%;border:2.5px solid #C7C7CC;flex-shrink:0;margin-top:2px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}}.ck.on{{background:#E8B04B;border-color:#E8B04B}}
+mark{{background:#FBEBD0;color:#D48A1E;border-radius:6px;padding:0 4px}}
+.firma{{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;display:flex;align-items:center;gap:12px;color:#fff;font-weight:600;font-size:25px;background:rgba(17,20,24,.55);padding:8px 22px 8px 10px;border-radius:999px;backdrop-filter:blur(6px)}}
 .firma svg{{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}}
 </style></head><body><div class="bg"></div>
 <div class="nota"><div class="hd"><span>‹ Notas</span><span>Listo</span></div><div class="tt">{a.titulo}</div>{cuerpo}</div>
